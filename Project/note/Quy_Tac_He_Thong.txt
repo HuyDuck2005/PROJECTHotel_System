@@ -1,0 +1,106 @@
+// Quy tắc cài đặt hệ thống
+npm install multer
+
+// github
+# 1. Khởi tạo kho chứa git (chỉ chạy 1 lần đầu tiên)
+git init
+
+# 2. Thêm tất cả file vào danh sách chờ (Stage)
+# (Nó sẽ tự động bỏ qua node_modules và .env nhờ file .gitignore bên trên)
+git add .
+
+# 3. Lưu mốc lịch sử (Commit)
+git commit -m "Khoi tao du an ban dau"
+
+# 4. Đổi tên nhánh chính thành 'main' (chuẩn quốc tế hiện nay, thay vì master)
+git branch -M main
+
+# 5. Liên kết với kho chứa online (Thay link của bạn vào chỗ <LINK_CUA_BAN>)
+git remote add origin <LINK_REPO_GITHUB_CUA_BAN>
+# Ví dụ: git remote add origin https://github.com/nguyenvana/my-homestay-app.git
+
+# 6. Đẩy code lên
+git push -u origin main
+
+sau khi đã có dự án muốn update thì sài như sau
+git add .
+git commit -m "Update code"
+git push
+
+----------------------------------------------------------------------------------------
+
+// Quy tắc thiết kế API RESTFULL
+- GET /api/v1/users (Lấy danh sách)
+
+- GET /api/v1/users/123 (Lấy chi tiết user id 123)
+
+- POST /api/v1/users (Tạo mới)
+
+- PUT /api/v1/users/123 (Sửa toàn bộ)
+
+- DELETE /api/v1/users/123 (Xóa)
+
+Lưu ý: Luôn thêm /v1 (version) vào đường dẫn. Sau này lỡ bạn đổi cấu trúc dữ liệu sang v2 
+thì App cũ trên máy khách hàng vẫn chạy được nhờ gọi vào v1.
+
+------------------------------------------------------------------------------------------
+
+// Quy tắc cấu trúc JSON trả về (Standard Response)
+- Khi thành công:
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "fullName": "Nguyen Van A",
+    "email": "a@gmail.com"
+  },
+  "message": "Lấy dữ liệu thành công" // Optional
+}
+
+- Khi thất bại:
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "code": "USER_NOT_FOUND",
+    "message": "Không tìm thấy người dùng này",
+    "details": "User ID 999 không tồn tại"
+  }
+}
+
+-----------------------------------------------------------------------------
+
+// Quy tắc đặt biến
+- Database (PostgreSQL): Thường dùng snake_case (ví dụ: created_at, user_id).
+
+- JSON API (Node.js & iOS): BẮT BUỘC dùng camelCase (ví dụ: createdAt, userId)
+
+------------------------------------------------------------------------------
+
+// Ngày tháng (Date): Luôn dùng chuẩn ISO 8601.
+- # 2024-01-20T14:30:00Z
+
+- Bên iOS sẽ tự động convert chuỗi này thành đối tượng Date cực mượt. 
+    Đừng trả về kiểu 1738493... (timestamp) hay format lạ 20-01-2024.
+
+------------------------------------------------------------------------------
+
+// Quy tắc mã lỗi HTTP (Status Codes)
+200 OK: Thành công (GET, PUT).
+
+201 Created: Tạo mới thành công (POST).
+
+400 Bad Request: Gửi thiếu dữ liệu, sai format (Lỗi do client).
+
+401 Unauthorized: Chưa đăng nhập hoặc Token sai.
+
+403 Forbidden: Đăng nhập rồi nhưng không có quyền làm việc này (VD: Nhân viên đòi xóa Sếp).
+
+404 Not Found: Không tìm thấy API hoặc dữ liệu.
+
+500 Internal Server Error: Server bị sập, lỗi code backend (Lỗi do bạn).
+
+--------------------------------------------------------------------------------------------
+
+giúp tôi thực hiện để tạo api nhé, các hàm của mvc hoặc đường dẫn router 
+trong app đều note cho tôi một dòng trên cùng hàm để tôi hiểu và ghi nhớ nh

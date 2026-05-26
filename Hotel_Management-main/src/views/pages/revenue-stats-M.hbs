@@ -1,0 +1,194 @@
+<div id="revenue-stats-module" class="dashboard-module" style="display:none;">
+<style>
+/* ===== REVENUE STATS ===== */
+#revenue-stats-module {
+    background: linear-gradient(135deg, #f0f4ff 0%, #f8faff 100%);
+    min-height: 100vh;
+    padding: 1.75rem 1.5rem;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── KPI TODAY ── */
+.rv-kpi-today {
+    background: linear-gradient(135deg, var(--light-blue) 0%, #349beb 100%);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 8px 32px rgba(1, 92, 224, 0.28);
+    position: relative;
+    overflow: hidden;
+}
+.rv-kpi-today::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.07);
+}
+.rv-kpi-today .kpi-left { z-index: 1; }
+.rv-kpi-today .kpi-date { font-size: .82rem; opacity: .8; font-weight: 500; margin-bottom: .3rem; }
+.rv-kpi-today .kpi-title { font-size: 1rem; font-weight: 700; opacity: .9; margin-bottom: .6rem; }
+.rv-kpi-today .kpi-amount { font-size: 2.6rem; font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+.rv-kpi-today .kpi-sub {
+    margin-top: .5rem; font-size: .8rem;
+    background: rgba(255,255,255,.15); border-radius: 20px;
+    padding: .2rem .75rem; display: inline-block;
+}
+.rv-kpi-today .kpi-right {
+    display: flex; gap: 1.5rem; z-index: 1; flex-wrap: wrap;
+}
+.rv-kpi-today .kpi-sub-stat { text-align: center; }
+.rv-kpi-today .kpi-sub-stat .s-val { font-size: 1.3rem; font-weight: 800; }
+.rv-kpi-today .kpi-sub-stat .s-lbl { font-size: .72rem; opacity: .75; margin-top: .15rem; }
+.rv-kpi-divider { width: 1px; background: rgba(255,255,255,.25); align-self: stretch; }
+
+/* ── CHART SECTION ── */
+.rv-chart-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 24px rgba(0,0,0,.06);
+}
+.rv-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.rv-chart-title {
+    font-size: 1rem; font-weight: 800; color: #1e293b;
+    display: flex; align-items: center; gap: .5rem;
+}
+
+/* Period buttons */
+.rv-period-bar { display: flex; gap: .4rem; flex-wrap: wrap; }
+.rv-period-btn {
+    border: 2px solid #e2e8f0; background: #fff;
+    color: #64748b; border-radius: 10px;
+    padding: .3rem .9rem; font-size: .82rem;
+    font-weight: 700; cursor: pointer; transition: all .2s;
+}
+.rv-period-btn:hover { border-color: var(--light-blue); color: var(--light-blue); }
+.rv-period-btn.active { border-color: var(--light-blue); background: var(--light-blue); color: #fff; box-shadow: 0 2px 8px rgba(1, 92, 224, 0.3); }
+
+/* Month navigation controls */
+.rv-month-nav {
+    display: none;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    padding: .75rem 1rem;
+    background: #f8faff;
+    border-radius: 12px;
+}
+.rv-month-nav.visible { display: flex; }
+.rv-nav-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 2px solid #e2e8f0; background: #fff;
+    color: var(--light-blue); font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+}
+.rv-nav-btn:hover:not(:disabled) { background: var(--light-blue); color: #fff; border-color: var(--light-blue); }
+.rv-nav-btn:disabled { opacity: .35; cursor: default; }
+.rv-chunk-label {
+    font-size: .85rem; font-weight: 700; color: #1e293b;
+    min-width: 140px; text-align: center;
+}
+.rv-month-selects { display: flex; gap: .5rem; margin-left: auto; }
+.rv-month-selects select {
+    border: 2px solid #e2e8f0; border-radius: 10px;
+    padding: .28rem .6rem; font-size: .82rem;
+    font-weight: 700; color: #1e293b; outline: none; cursor: pointer;
+    background: #fff;
+}
+.rv-month-selects select:focus { border-color: var(--light-blue); }
+
+/* Year nav */
+.rv-year-nav { display: none; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.rv-year-nav.visible { display: flex; }
+.rv-year-nav select {
+    border: 2px solid var(--light-blue); border-radius: 10px;
+    padding: .3rem .8rem; font-size: .85rem; font-weight: 700;
+    color: var(--light-blue); outline: none; cursor: pointer; background: #fff;
+}
+</style>
+
+    <!-- KPI HÔM NAY -->
+    <div class="rv-kpi-today">
+        <div class="kpi-left">
+            <div class="kpi-date" id="rvKpiDate">--</div>
+            <div class="kpi-title"><i class="fa-solid fa-sun me-2"></i>Doanh thu hôm nay</div>
+            <div class="kpi-amount" id="rvKpiAmount">—</div>
+        </div>
+        <div class="kpi-right">
+            <div class="kpi-sub-stat">
+                <div class="s-val" id="rvKpiBills">—</div>
+                <div class="s-lbl">Hóa đơn</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHART SECTION -->
+    <div class="rv-chart-card">
+        <div class="rv-chart-header">
+            <div class="rv-chart-title">
+                <i class="fa-solid fa-chart-column" style="color:var(--light-blue)"></i>
+                Biểu đồ doanh thu
+            </div>
+            <div class="rv-period-bar">
+                <button class="rv-period-btn active" data-period="month" onclick="RevenueStats.setPeriod('month')">Tháng</button>
+                <button class="rv-period-btn"         data-period="year"  onclick="RevenueStats.setPeriod('year')">Năm</button>
+            </div>
+        </div>
+
+        <!-- Month navigation -->
+        <div class="rv-month-nav" id="rvMonthNav">
+            <button class="rv-nav-btn" id="rvPrevChunk" onclick="RevenueStats.prevChunk()">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="rv-chunk-label" id="rvChunkLabel">1 - 10</div>
+            <button class="rv-nav-btn" id="rvNextChunk" onclick="RevenueStats.nextChunk()">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <div class="rv-month-selects">
+                <select id="rvMonthSel" onchange="RevenueStats.onMonthChange()">
+                    <option value="1">Tháng 1</option><option value="2">Tháng 2</option>
+                    <option value="3">Tháng 3</option><option value="4">Tháng 4</option>
+                    <option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+                    <option value="7">Tháng 7</option><option value="8">Tháng 8</option>
+                    <option value="9">Tháng 9</option><option value="10">Tháng 10</option>
+                    <option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+                </select>
+                <select id="rvMonthYearSel" onchange="RevenueStats.onMonthChange()"></select>
+            </div>
+        </div>
+
+        <!-- Year navigation -->
+        <div class="rv-year-nav" id="rvYearNav">
+            <label style="font-size:.84rem;font-weight:700;color:#64748b;">Chọn năm:</label>
+            <select id="rvYearSel" onchange="RevenueStats.onYearChange()"></select>
+        </div>
+
+        <div style="height:370px; position:relative;">
+            <canvas id="chartRevenue"></canvas>
+            <div id="rvEmptyMsg" style="display:none; position:absolute; inset:0; display:none;
+                 align-items:center; justify-content:center; flex-direction:column; gap:.5rem;
+                 color:#94a3b8; font-size:1rem; font-weight:600;">
+                <i class="fa-solid fa-chart-bar fa-2x" style="opacity:.3"></i>
+                <span>Chưa có dữ liệu trong kỳ này</span>
+            </div>
+        </div>
+    </div>
+
+</div>

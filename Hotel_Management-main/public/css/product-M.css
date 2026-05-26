@@ -1,0 +1,148 @@
+/* =========================================
+   1. ĐỔI MÀU VIỀN HỘP THOẠI NHẬP KHO & LÔ HÀNG
+========================================= */
+#batchModal .modal-content {
+    /* Đổi màu viền và độ dày của viền hộp thoại */
+    border: 2px !important; 
+}
+
+/* Tùy chỉnh độ rộng cho Modal Sản phẩm */
+#productModal .modal-dialog {
+    max-width: 900px !important; /* Thay 900px bằng con số bạn muốn */
+}
+
+
+
+
+/* =========================================
+   2. ĐỔI MÀU NÚT "THÊM SẢN PHẨM GỐC"
+========================================= */
+#btnAddProduct {
+    background-color: #4CAF50 !important; /* Màu nền của nút */
+    border-color: #4CAF50 !important;     /* Màu viền của nút */
+    color: #ffffff !important;            /* Màu chữ bên trong nút */
+}
+
+/* =========================================
+   3. ĐỔI MÀU HEADER HỘP THOẠI NHẬP KHO
+========================================= */
+#batchModal .modal-header.bg-success {
+    background-color: #015CE0 !important; /* Màu xanh dương đồng bộ */
+    border-bottom: none; 
+}
+
+/* Đổi luôn chữ "Nhập lô hàng mới" thành màu xanh dương cho tông xuyệt tông */
+#batchFormTitle {
+    color: #015CE0 !important;
+}
+
+/* =========================================
+   4. ĐỔI MÀU NÚT "LƯU LÔ HÀNG"
+========================================= */
+#btnSaveBatch.btn-success {
+    background-color: #015CE0 !important; /* Màu nền xanh dương */
+    border-color: #015CE0 !important;     /* Màu viền xanh dương */
+    color: #ffffff !important;            /* Màu chữ trắng */
+}
+
+/* Hiệu ứng khi di chuột qua nút Lưu lô hàng (đậm hơn một chút) */
+#btnSaveBatch.btn-success:hover {
+    background-color: #0148b3 !important; 
+    border-color: #0148b3 !important;
+}
+
+/* Trỏ thẳng vào Header của modal In mã vạch */
+#barcodeModal .modal-header.bg-dark {
+    background-color: #015CE0 !important; /* Đổi #17a2b8 thành mã màu bạn thích */
+    border-bottom: none; /* Bỏ đường viền mờ bên dưới nếu muốn */
+}
+
+/* =========================================
+   ĐỔI MÀU NÚT QUÉT MÃ VẠCH (CAMERA)
+========================================= */
+#btnScanBarcode {
+    background-color: #17a2b8 !important; /* Màu xanh ngọc */
+    border-color: #17a2b8 !important;     /* Viền xanh ngọc */
+    color: #ffffff !important;            /* Đổi icon bên trong thành màu trắng cho nổi */
+}
+
+/* Hiệu ứng khi di chuột qua (Màu xanh ngọc đậm hơn một chút) */
+#btnScanBarcode:hover {
+    background-color: #138496 !important;
+    border-color: #117a8b !important;
+    color: #ffffff !important;
+}
+
+/* =========================================
+   ĐỔI MÀU HEADER HỘP THOẠI QUÉT MÃ VẠCH
+========================================= */
+#scannerModal .modal-header.bg-secondary {
+    background-color: #015CE0 !important; /* Màu xanh ngọc đồng bộ với nút bấm */
+    border-bottom: none;                  /* Bỏ viền mờ bên dưới cho đẹp */
+}
+
+/* =========================================
+   LÀM ĐẸP & VIỆT HÓA NÚT QUÉT CAMERA (HTML5-QRCODE)
+========================================= */
+
+/* 1. Bo góc và đổ bóng nhẹ cho khung tổng thể nhìn mượt hơn */
+#reader {
+    border: 1px solid #dee2e6 !important;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+/* 2. Làm đẹp các Nút bấm chính (Start / Stop / Cấp quyền) */
+#html5-qrcode-button-camera-permission,
+#html5-qrcode-button-camera-start,
+#html5-qrcode-button-camera-stop {
+    background-color: #17a2b8 !important; /* Màu xanh ngọc */
+    color: white !important;
+    border: none !important;
+    padding: 6px 15px !important;
+    border-radius: 6px !important;
+    cursor: pointer;
+    font-size: 0 !important; /* Ẩn chữ tiếng Anh gốc */
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(23, 162, 184, 0.3);
+    margin-left: 5px; /* Đẩy nút cách xa ô chọn camera một chút */
+}
+
+/* Hiệu ứng khi rê chuột vào nút */
+#html5-qrcode-button-camera-permission:hover,
+#html5-qrcode-button-camera-start:hover,
+#html5-qrcode-button-camera-stop:hover {
+    background-color: #138496 !important; 
+}
+
+/* 3. Chèn chữ Tiếng Việt vào từng nút tương ứng */
+#html5-qrcode-button-camera-permission::after {
+    content: "Cấp quyền Camera";
+    font-size: 14px;
+}
+#html5-qrcode-button-camera-start::after {
+    content: "Bắt đầu quét";
+    font-size: 14px;
+}
+#html5-qrcode-button-camera-stop::after {
+    content: "Dừng quét";
+    font-size: 14px;
+}
+
+/* 4. Việt hóa dòng link "Scan an Image File" (Tải ảnh từ máy tính) */
+#html5-qrcode-anchor-scan-type-change {
+    font-size: 0 !important; /* Ẩn chữ gốc */
+    display: inline-block;
+    margin-top: 15px !important;
+    text-decoration: none !important;
+}
+#html5-qrcode-anchor-scan-type-change::after {
+    content: "Hoặc tải ảnh lên từ máy tính";
+    font-size: 14px;
+    color: #015CE0; /* Chữ màu xanh dương */
+    font-weight: 500;
+}
+#html5-qrcode-anchor-scan-type-change:hover::after {
+    text-decoration: underline;
+}

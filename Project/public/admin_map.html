@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Địa Điểm Gợi Ý - Admin</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        h2 { text-align: center; color: #1a73e8; }
+        .container { display: flex; max-width: 1200px; margin: 0 auto; gap: 20px; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .map-section { flex: 6; }
+        #map { width: 100%; height: 550px; border-radius: 8px; border: 2px solid #ddd; }
+        .map-hint { text-align: center; color: #d93025; font-weight: bold; margin-bottom: 10px; }
+        .form-section { flex: 4; display: flex; flex-direction: column; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-weight: bold; margin-bottom: 5px; color: #333; }
+        input, select, textarea { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        textarea { resize: vertical; height: 80px; }
+        .coord-group { display: flex; gap: 10px; }
+        .coord-group .form-group { flex: 1; }
+        .coord-group input { background-color: #e9ecef; color: #555; cursor: not-allowed; }
+        button { background-color: #1a73e8; color: white; border: none; padding: 12px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        button:hover { background-color: #1557b0; }
+    </style>
+</head>
+<body>
+
+    <h2>📍 Quản Lý Cẩm Nang Địa Phương (Local Guide)</h2>
+
+    <div class="container">
+        <div class="map-section">
+            <div class="map-hint">👉 Hãy nhập tên đường vào kính lúp hoặc click lên bản đồ!</div>
+            <div id="map"></div>
+        </div>
+
+        <div class="form-section">
+            <form id="locationForm">
+                <div class="form-group">
+                    <label>Tên địa điểm (*)</label>
+                    <input type="text" id="name" placeholder="VD: Quán Cơm Tấm Ba Ghi" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Phân loại (*)</label>
+                    <select id="category" required>
+                        <option value="RESTAURANT">🍽️ Nhà hàng / Quán ăn</option>
+                        <option value="CONVENIENCE_STORE">🏪 Cửa hàng tiện lợi</option>
+                        <option value="TRANSPORT">🚌 Trạm xe / Thuê xe</option>
+                        <option value="ATTRACTION">📸 Điểm tham quan du lịch</option>
+                        <option value="OTHER">📍 Khác</option>
+                    </select>
+                </div>
+
+                <div class="coord-group">
+                    <div class="form-group">
+                        <label>Vĩ độ (Latitude)</label>
+                        <input type="text" id="latitude" placeholder="Tự động điền" readonly required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kinh độ (Longitude)</label>
+                        <input type="text" id="longitude" placeholder="Tự động điền" readonly required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <input type="text" id="address" placeholder="VD: 123 Lê Lợi, Quận 1">
+                </div>
+
+                <div class="form-group">
+                    <label>Mô tả ngắn</label>
+                    <textarea id="description" placeholder="Mở cửa 24/7, đồ ăn ngon rẻ..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Link ảnh (URL)</label>
+                    <input type="text" id="image_url" placeholder="https://domain.com/anh.jpg">
+                </div>
+
+                <button type="submit">💾 LƯU ĐỊA ĐIỂM BẢN ĐỒ</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    
+    <script>
+        // Khởi tạo bản đồ - Cài đặt tâm bản đồ ở TP.HCM
+        var map = L.map('map').setView([10.7626, 106.6601], 13);
+
+        // Load dữ liệu bản đồ từ OpenStreetMap
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var marker; // Biến lưu trữ ghim (pin)
+
+        // Khởi tạo thanh tìm kiếm (Control.Geocoder viết chữ C hoa là ĐÚNG)
+        var geocoder = L.Control.geocoder({
+            defaultMarkGeocode: false, 
+            placeholder: "🔍 Nhập địa điểm cần tìm..."
+        })
+        .on('markgeocode', function(e) {
+            var lat = e.geocode.center.lat.toFixed(6);
+            var lng = e.geocode.center.lng.toFixed(6);
+
+            map.setView([lat, lng], 17);
+
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map);
+
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
+            
+            var fullAddress = e.geocode.name;
+            var shortName = fullAddress.split(',')[0];
+            
+            document.getElementById('name').value = shortName;
+            document.getElementById('address').value = fullAddress;
+        })
+        .addTo(map);
+
+        // Sự kiện: Admin CLICK vào bản đồ
+        map.on('click', function(e) {
+            var lat = e.latlng.lat.toFixed(6);
+            var lng = e.latlng.lng.toFixed(6);
+
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
+
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map);
+        });
+
+        // Sự kiện: Lưu dữ liệu
+        document.getElementById('locationForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); 
+
+            const locationData = {
+                name: document.getElementById('name').value,
+                category: document.getElementById('category').value,
+                latitude: document.getElementById('latitude').value,
+                longitude: document.getElementById('longitude').value,
+                address: document.getElementById('address').value,
+                description: document.getElementById('description').value,
+                image_url: document.getElementById('image_url').value
+            };
+
+            if (!locationData.latitude || !locationData.longitude) {
+                alert("⚠️ Vui lòng click lên bản đồ hoặc tìm kiếm để lấy tọa độ trước khi lưu!");
+                return;
+            }
+
+            try {
+                // Đổi port 3000 thành port thật nếu server chạy cổng khác
+                const backendUrl = 'http://localhost:3000/api/v1/local-guides/add'; 
+
+                const response = await fetch(backendUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(locationData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('✅ Đã lưu địa điểm thành công vào CSDL!');
+                    document.getElementById('locationForm').reset();
+                    if (marker) map.removeLayer(marker);
+                } else {
+                    alert('❌ Lỗi từ server: ' + result.message);
+                }
+            } catch (error) {
+                console.error(error);
+                alert('❌ Lỗi kết nối đến Backend Server. Hãy chắc chắn Server đang chạy nhé!');
+            }
+        });
+    </script>
+</body>
+</html>

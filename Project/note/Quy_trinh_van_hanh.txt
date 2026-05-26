@@ -1,0 +1,166 @@
+**Giải thích chi tiết từng thư mục (Theo luồng đi của URLSession):**
+#Bước 1: App iOS gọi request -> Vào src/routes
+
+- Mục đích: Giống như "Lễ tân". Nó định nghĩa các địa chỉ mà URLSession có thể gõ cửa (ví dụ: GET /api/v1/homestays).
+- Nhiệm vụ: Nhận request và chuyển tiếp cho đúng người xử lý (Controller). Không viết logic ở đây.
+- Ví dụ: Khi bạn gọi dataTask(with: url), nó sẽ chui vào đây đầu tiên.
+
+#Bước 2: Route chuyển việc -> Vào src/middlewares (Tùy chọn)
+
+- Mục đích: "Bảo vệ". Kiểm tra xem request này có hợp lệ không trước khi cho vào xử lý chính.
+- Nhiệm vụ: Kiểm tra Token đăng nhập (tránh lỗi 401, 403 bạn đã note trong READ.txt), kiểm tra dữ liệu đầu vào (tránh lỗi 400).
+
+#Bước 3: Middleware cho qua -> Vào src/controllers
+
+- Mục đích: "Bộ não xử lý". Đây là nơi bạn hiện thực hóa các quy tắc trong READ.txt.
+- Nhiệm vụ:
+    Nhận dữ liệu từ iOS gửi lên.
+    Gọi Model để lấy dữ liệu từ DB.
+    Quan trọng: Convert dữ liệu từ snake_case (của DB) sang camelCase (cho iOS).
+    Đóng gói kết quả thành JSON chuẩn (success, data, message) để trả về.
+
+#Bước 4: Controller cần dữ liệu -> Gọi src/models
+
+- Mục đích: "Thủ kho". Chỉ biết làm việc với Database Azure, không quan tâm iOS là gì.
+- Nhiệm vụ: Chứa các câu lệnh SQL (SELECT, INSERT, UPDATE).
+- Ví dụ: File userModel.js sẽ chứa hàm findUserById(id).
+
+# Luồng dữ liệu thực tế (Flow)
+
+- Giả sử App iOS muốn lấy danh sách phòng (GET /api/v1/rooms):
+- iOS (URLSession): Gửi request GET.
+- Server (server.js): Thấy request, đẩy vào src/routes/roomRoutes.js.
+- Route: Gọi hàm getRooms trong src/controllers/roomController.js.
+- Controller: Gọi hàm getAllRooms trong src/models/roomModel.js.
+- Model: Chạy SQL SELECT * FROM rooms lấy dữ liệu thô (ví dụ: room_name).
+- Controller: Nhận dữ liệu thô, đổi tên thành roomName, đóng gói vào JSON chuẩn:
+
+JSON
+{
+  "success": true,
+  "data": [ { "id": 1, "roomName": "VIP 1" } ]
+}
+
+- iOS (JSONDecoder): Nhận JSON đẹp đẽ này và hiển thị lên màn hình.
+
+=============================================================================
+
+# Cơ chế đăng nhập và đưa dữ liệu cho user *****
+
+Sau khi IOS gửi request bao gồm username và password thì backend sẽ nhận được và 
+kiểm tra thông qua (MVC auth) khi kiểm tra xong backend trả cho ios một đoạn mã json 
+bao gồm thông tin đăng nhập và user_id, cái biến này sẽ được lưu vào biến có tên là UserData
+cứ đi qua mỗi chức năng thì sẽ check cái UserData này để đưa đúng dữ liệu
+
+==============================================================================
+
+
+## Xử lý sự kiện đóng gói và mở dữ liệu ở các màn hình
+
+Có chứ! Đây chính là phần cốt lõi và hay nhất của phương pháp này. Thay vì chỉ truyền mỗi cái ID (rồi qua màn hình kia phải gọi API lại từ đầu), chúng ta "đóng gói" nguyên một cục dữ liệu bự ném sang luôn.
+
+Để mình chỉ rõ cho bạn 2 điểm (1 chỗ Ném đi, và 1 chỗ Hứng lấy) trong đoạn code mình vừa viết nhé:
+
+1. Nơi "Đóng gói và Ném đi" (Nằm ở Màn hình Loại Phòng)
+Bạn tìm đến phần cuối của RoomTypesViewController, ngay bên trong cái hàm didSelectRowAt (hàm bắt sự kiện khi bạn bấm vào 1 dòng của TableView).
+
+Đoạn code đó trông như thế này:
+
+Swift
+    // NOTE: Xử lý sự kiện bấm vào Loại Phòng để chuyển sang màn hình Danh Sách Phòng
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        
+        // BƯỚC 1: LẤY CỤC DATA
+        // Tại đây, selectedRoomType không chỉ có tên, giá phòng mà nó đang "ngậm" luôn cả mảng danh sách phòng chi tiết bên trong nó.
+        let selectedRoomType = displayRoomTypesList[indexPath.row]
+        
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        if let detailVC = storyboard.instantiateViewController(withIdentifier: "DiscoveryRoomDetailViewController") as? DiscoveryRoomDetailViewController {
+            
+            // BƯỚC 2: TRUYỀN DATA SANG MÀN HÌNH MỚI
+            // Dòng code thần thánh này chính là lúc bạn nhét cục data vào tay của màn hình thứ 2
+            detailVC.roomTypeData = selectedRoomType
+            
+            // Chuyển màn hình
+            self.navigationController?.pushViewController(detailVC, animated: true)
+        }
+    }
+2. Nơi "Hứng và Sử dụng" (Nằm ở Màn hình Danh sách phòng)
+Bây giờ, bạn nhìn xuống class DiscoveryRoomDetailViewController. Để hứng được cục data kia, mình đã tạo sẵn một cái "túi" (biến roomTypeData), và lôi mảng rooms ra xài trong viewDidLoad.
+
+Đoạn code đó đây:
+
+Swift
+class DiscoveryRoomDetailViewController: UIViewController {
+
+    @IBOutlet weak var tableView: UITableView!
+    
+    // BƯỚC 3: CÁI TÚI HỨNG DATA
+    // Biến này được màn hình trước "nhét" dữ liệu vào trước khi nó hiện lên
+    var roomTypeData: RoomDiscoveryType? 
+    
+    private var roomsList: [RoomDetail] = []
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupUI()
+        setupTableView()
+        
+        // BƯỚC 4: KHUI QUÀ VÀ SỬ DỤNG
+        // Kiểm tra xem trong túi có data không
+        if let typeData = roomTypeData {
+            
+            // Lấy cái mảng rooms từ trong cục data đó gán cho màn hình này
+            self.roomsList = typeData.rooms
+            
+            // Cập nhật lại TableView để nó hiển thị danh sách phòng
+            self.tableView.reloadData()
+        }
+    }
+    // ...
+}
+Tóm lại: Nhờ cái cục data tên là RoomDiscoveryType mà backend Node.js trả về có chứa sẵn mảng [RoomDetail], 
+mình chỉ cần lấy nguyên cục đó (selectedRoomType) gán cho biến (roomTypeData) của màn hình sau là xong. Màn hình sau không cần gọi hàm Alamofire hay làm gì phức tạp nữa cả!
+
+
+
+--------------------------------------------------------------
+Giai đoạn 1: Mở trạm thu nhận hình ảnh (Trên iOS)
+Kích hoạt: Khi khách hàng chạm vào hình đại diện (avatarImageView), cảm biến UITapGestureRecognizer nhận tín hiệu và gọi bảng chọn (Action Sheet) yêu cầu khách chụp ảnh mới hoặc mở Thư viện ảnh.
+
+Cắt cúp (Crop): Nhờ thuộc tính allowsEditing = true, ngay khi khách chọn ảnh xong, iOS tự động bật khung hình vuông lên. Khách hàng di chuyển, phóng to/thu nhỏ để lấy đúng khuôn mặt.
+
+Đóng gói: Bức ảnh sau khi crop (editedImage) là một đối tượng đồ họa. iOS sẽ "nghiền" bức ảnh này ra thành chuỗi dữ liệu nhị phân (Binary Data) chuẩn JPEG với chất lượng nén 80% (jpegData(compressionQuality: 0.8)) để giảm dung lượng mạng trước khi gửi đi.
+
+Giai đoạn 2: Vận chuyển qua mạng (iOS gọi API Backend)
+Multipart Form-Data: Vì hình ảnh là một tệp tin (file) chứ không phải chữ viết bình thường, Alamofire không thể gửi bằng JSON. Nó phải dùng một giao thức đặc biệt gọi là multipartFormData (như kiểu đóng thùng carton gửi bưu điện).
+
+Gắn thẻ tên: Trong "thùng carton" này, iOS nhét vào 2 thứ:
+
+Cuộn dữ liệu hình ảnh (đặt tên là avatar, file customer_avatar.jpg).
+
+ID của khách hàng (customerId) lấy từ két sắt (UserDefaults).
+
+Gửi đi: Thùng hàng này được gửi thẳng tới trạm trung chuyển của Backend: POST /api/v1/customers/upload-avatar.
+
+Giai đoạn 3: Tiếp nhận và Lưu trữ (Trên Backend Node.js)
+Người gác cổng (Multer): Khi thùng hàng vừa đến Server, thư viện multer sẽ đứng ra đón. Nó mở thùng, lôi tấm ảnh ra, vứt cái tên customer_avatar.jpg cũ đi và đóng cho nó một cái dấu mới tinh dựa trên thời gian thực (Ví dụ: avatar-1715423891.jpg) để đảm bảo không có 2 khách hàng nào trùng tên ảnh nhau.
+
+Cất vào kho: Multer cất bức ảnh này vào một thư mục vật lý tên là /avatar nằm gọn gàng trong ổ cứng của Server máy chủ.
+
+Ghi sổ (Database): Cùng lúc đó, Controller của bạn lấy cái ID khách hàng (customerId), chạy câu lệnh SQL UPDATE để ghi đường dẫn /avatar/avatar-1715423891.jpg vào cột avatar_url của người đó trong cơ sở dữ liệu (PostgreSQL/MySQL).
+
+Báo cáo: Backend trả về thông báo thành công cho iOS kèm theo cái link ảnh mới toanh vừa lưu.
+
+Giai đoạn 4: Mở cửa kho cho dân chúng xem (Static Hosting)
+Bình thường, không ai có thể truy cập vào ổ cứng của Server. Nhưng nhờ dòng lệnh app.use('/avatar', express.static(...)) trong file app.js, bạn đã biến thư mục /avatar thành một "phòng triển lãm công khai".
+Bất cứ ai có đường link http://<domain-cua-ban>/avatar/avatar-1715423891.jpg gõ lên trình duyệt đều có thể xem được bức ảnh đó ngay lập tức.
+
+Giai đoạn 5: Cập nhật giao diện mượt mà (Quay lại iOS)
+Cập nhật két sắt: Khi iOS nhận được cái link /avatar/avatar-1715423891.jpg từ Backend trả về, việc đầu tiên nó làm là mở két sắt UserDefaults ra, vứt cái link cũ đi và lưu đè link mới này vào chìa khoá loggedInCustomerAvatar.
+
+Hiển thị ngầm (Asynchronous): Màn hình Profile đọc cái link mới trong két sắt. Nó gọi cái hàm "thần thánh" loadImage trong file Extensions.swift.
+
+Luồng nền (Background Thread): Việc tải ảnh từ mạng về mất vài giây. Nếu để chạy bình thường, ứng dụng sẽ bị "đơ" không vuốt được. Code của bạn đẩy việc tải ảnh này ra luồng phụ (DispatchQueue.global().async), giúp app vẫn mượt mà.
+
+Luồng chính (Main Thread): Ngay khi bức ảnh được tải xong, nó lập tức báo cáo về luồng chính (DispatchQueue.main.async) để "đắp" thẳng bức ảnh lên cái khung tròn avatarImageView.

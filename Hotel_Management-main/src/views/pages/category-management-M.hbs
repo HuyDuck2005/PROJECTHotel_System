@@ -1,0 +1,80 @@
+<div id="category-management-module" class="dashboard-module" style="display: none;">
+    <div class="room-type-container">
+        <h4 class="mb-4"><i class="fa-solid fa-tags me-3"></i>Danh mục sản phẩm</h4>
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="search-box" style="width: 40%;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchCategory" placeholder="Tìm tên danh mục...">
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btnAddCategory">
+                <i class="fa-solid fa-plus"></i> Thêm danh mục mới
+            </button>
+        </div>
+
+        <div class="table-responsive bg-white p-3 rounded shadow-sm">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 30%;">Tên danh mục</th>
+                        <th style="width: 55%;">Mô tả</th>
+                        <th class="text-end" style="width: 15%;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="categoryTableBody">
+                    <tr><td colspan="3" class="text-center">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="categoryModalLabel">Thêm danh mục</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="categoryForm">
+                        <input type="hidden" id="catId">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên danh mục *</label>
+                            <input type="text" class="form-control" id="catName" placeholder="VD: Nước giải khát, Đồ ăn vặt..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mô tả</label>
+                            <textarea class="form-control" id="catDescription" rows="3" placeholder="Mô tả ngắn gọn về danh mục này..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveCategory">Lưu dữ liệu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="mb-0 fs-5 text-dark">Bạn có chắc chắn muốn xóa danh mục này?</p>
+                    <p class="text-muted mt-2">Các sản phẩm thuộc danh mục này sẽ không bị xóa.</p>
+                    <input type="hidden" id="deleteCatId">
+                </div>
+                <div class="modal-footer justify-content-center border-0 pb-4">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" id="btnConfirmDeleteCat">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

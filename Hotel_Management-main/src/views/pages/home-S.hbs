@@ -1,0 +1,59 @@
+{{> _manager-styles}}
+
+{{!-- Layout Dashboard Nhân viên --}}
+<div class="dashboard-layout">
+
+    {{!-- ===== SIDEBAR TRÁI ===== --}}
+    <aside class="sidebar-left">
+        <div class="sidebar-brand">
+            <span>Innkeeper Hub</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="nav-item has-submenu open">
+                    <a href="#" class="nav-link submenu-toggle">
+                        <i class="bi bi-building"></i>
+                        <span>Quản lý phòng</span>
+                        <i class="fa-solid fa-chevron-down arrow ms-auto"></i>
+                    </a>
+                    <ul class="submenu" id="menu-room-management">
+                        <li>
+                            <a href="#" class="nav-action" data-action="room-details">
+                                <i class="fa-solid fa-people-roof me-2"></i>Quản lý chi tiết phòng
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    {{!-- ===== KHU VỰC CHÍNH ===== --}}
+    <div class="dashboard-main">
+
+        {{!-- TOP NAVBAR --}}
+        <header class="top-navbar">
+            <div class="navbar-left">
+                <button class="btn-hamburger" id="btnToggleSidebar" title="Mở/Đóng menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h1 class="page-title">Quản lý chi tiết phòng</h1>
+            </div>
+            <div class="navbar-right">
+                <span class="user-greeting">
+                    <i class="fa-regular fa-user me-1"></i>
+                    {{user.full_name}}
+                </span>
+                <a href="/auth/logout" class="btn btn-sm btn-outline-secondary ms-3">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i>Đăng xuất
+                </a>
+            </div>
+        </header>
+
+        {{!-- NỘI DUNG --}}
+        <main class="main-content-area">
+            {{> room-details-management-S}}
+        </main>
+
+    </div>
+</div>

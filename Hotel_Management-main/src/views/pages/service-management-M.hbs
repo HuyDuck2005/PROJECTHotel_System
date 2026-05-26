@@ -1,0 +1,111 @@
+<div id="service-management-module" class="dashboard-module" style="display: none;">
+    <div class="room-type-container">
+        <h4 class="mb-4"><i class="fa-solid fa-gears me-2"></i>Quản lý dịch vụ chung</h4>
+        
+        <ul class="nav nav-tabs mb-4" id="serviceTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold" id="tab-fb" data-bs-toggle="tab" data-category="FB" type="button" role="tab">
+                    <i class="fa-solid fa-burger me-2"></i>Đồ ăn & Thức uống
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" id="tab-laundry" data-bs-toggle="tab" data-category="LAUNDRY" type="button" role="tab">
+                    <i class="fa-solid fa-shirt me-2"></i>Giặt ủi
+                </button>
+            </li>
+        </ul>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="search-box" style="width: 40%;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchService" placeholder="Tìm tên dịch vụ...">
+                </div>
+            </div>
+                <button class="btn btn-primary" id="btnAddService" style="background-color: #4CAF50 !important; border-color: #4CAF50 !important; color: #ffffff !important;">
+                    <i class="fa-solid fa-plus"></i> Thêm <span id="addBtnLabel">Món / Thức uống</span>
+                </button>
+        </div>
+
+        <div class="table-responsive bg-white p-3 rounded shadow-sm">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 30%;">Tên dịch vụ</th>
+                        <th>Đơn vị tính</th>
+                        <th class="text-end">Giá niêm yết</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="serviceTableBody">
+                    <tr><td colspan="5" class="text-center">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="serviceModalLabel">Thêm dịch vụ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="serviceForm">
+                        <input type="hidden" id="svId">
+                        <input type="hidden" id="svCategory"> <div class="mb-3">
+                            <label class="form-label fw-bold">Tên dịch vụ *</label>
+                            <input type="text" class="form-control" id="svName"required>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Đơn vị tính *</label>
+                                <input type="text" class="form-control" id="svUnit"required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Giá tiền (vnđ) *</label>
+                                <input type="text" class="form-control price-input" id="svPrice" placeholder="VD: 45.000" autocomplete="off" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mô tả (Tùy chọn)</label>
+                            <textarea class="form-control" id="svDescription" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="form-check form-switch mt-3">
+                            <input class="form-check-input" type="checkbox" id="svIsActive" checked>
+                            <label class="form-check-label fw-bold text-success" for="svIsActive">Đang kinh doanh</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveService">Lưu dữ liệu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteServiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="mb-0 fs-5 text-dark">Bạn có chắc chắn muốn xóa dịch vụ này?</p>
+                    <input type="hidden" id="deleteSvId">
+                </div>
+                <div class="modal-footer justify-content-center border-0 pb-4">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" id="btnConfirmDeleteSv">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

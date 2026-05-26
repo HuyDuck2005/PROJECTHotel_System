@@ -1,0 +1,327 @@
+<div id="dashboard-overview-module" class="dashboard-module" style="display: none;">
+<style>
+/* CSS cho Timeline Tình trạng phòng */
+.tl-container {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    margin-bottom: 2rem;
+}
+.tl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.tl-date-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.tl-date-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 6px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #475569; transition: all 0.2s;
+}
+.tl-date-btn:hover { background: var(--light-blue, #015CE0); color: #fff; border-color: var(--light-blue, #015CE0); }
+.tl-date-display {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #1e293b;
+    min-width: 140px;
+    text-align: center;
+}
+.tl-legend {
+    display: flex; gap: 1rem; font-size: 0.85rem; font-weight: 500;
+}
+.tl-legend-item { display: flex; align-items: center; gap: 0.4rem; }
+.tl-legend-box { width: 14px; height: 14px; border-radius: 4px; }
+.bg-reserved { background-color: #f59e0b; }
+.bg-rented { background-color: #3b82f6; }
+
+.tl-body-wrapper {
+    overflow-x: auto;
+    position: relative;
+}
+.tl-grid {
+    min-width: 1100px; /* Độ rộng tối thiểu để 24 khung giờ không bị móp */
+    display: flex;
+    flex-direction: column;
+}
+/* Headers chứa khung giờ */
+.tl-hours-header {
+    display: flex;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f1f5f9;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+.tl-room-col-header {
+    width: 100px;
+    flex-shrink: 0;
+    padding: 10px;
+    font-weight: 700;
+    color: #475569;
+    border-right: 2px solid #cbd5e1;
+    position: sticky;
+    left: 0;
+    background: #f1f5f9;
+    z-index: 21;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tl-hours-row {
+    flex-grow: 1;
+    display: flex;
+}
+.tl-hour-cell {
+    flex: 1;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    padding: 6px 0;
+    border-right: 1px solid #e2e8f0;
+    position: relative;
+}
+.tl-hour-cell:last-child { border-right: none; }
+
+/* Group Row (Tầng / Loại phòng) */
+.tl-group-row {
+    background: #e0e7ff;
+    padding: 6px 16px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #3730a3;
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    border-bottom: 1px solid #c7d2fe;
+}
+
+/* Room Row */
+.tl-room-row {
+    display: flex;
+    border-bottom: 1px solid #f1f5f9;
+}
+.tl-room-row:hover { background-color: #f8fafc; }
+.tl-room-col {
+    width: 100px;
+    flex-shrink: 0;
+    padding: 0 10px;
+    font-weight: 700;
+    color: #1e293b;
+    border-right: 2px solid #cbd5e1;
+    background: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background-color: #fff; /* Xoá màu nền của hover nếu có để chốt dính */
+}
+.tl-room-row:hover .tl-room-col { background-color: #f8fafc; }
+
+.tl-track {
+    flex-grow: 1;
+    position: relative;
+    height: 48px;
+    display: flex;
+}
+/* Lưới đường dọc nền */
+.tl-track-bg {
+    position: absolute; inset: 0;
+    display: flex; pointer-events: none;
+}
+.tl-track-bg > div {
+    flex: 1; border-right: 1px solid #f1f5f9;
+}
+
+/* Khối Booking */
+.tl-booking {
+    position: absolute;
+    top: 6px; bottom: 6px;
+    border-radius: 6px;
+    display: flex; align-items: center;
+    padding: 0 8px;
+    font-size: 0.75rem; font-weight: 600; color: #fff;
+    cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    z-index: 2;
+    transition: transform 0.1s, z-index 0.1s;
+}
+.tl-booking:hover {
+    transform: translateY(-2px);
+    z-index: 3;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.tl-booking-time { opacity: 0.8; font-size: 0.65rem; margin-right: 6px; font-weight: normal; }
+
+/* Current Time Indicator */
+.tl-current-time-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background-color: #ef4444;
+    z-index: 15;
+    pointer-events: none;
+}
+.tl-current-time-line::after {
+    content: '';
+    position: absolute;
+    top: -4px; left: -4px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background-color: #ef4444;
+}
+
+/* Tooltip cho Booking Hover */
+#tlTooltip {
+    position: absolute;
+    visibility: hidden;
+    opacity: 0;
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    z-index: 9999;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: opacity 0.2s;
+    pointer-events: none;
+    min-width: 220px;
+}
+#tlTooltip.show {
+    visibility: visible;
+    opacity: 1;
+}
+#tlTooltip p { margin: 0 0 4px 0; }
+#tlTooltip p:last-child { margin: 0; }
+#tlTooltip .ti-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; color: #cbd5e1; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+#tlTooltip .ti-val { font-weight: 700; color: #fff; }
+</style>
+    <div class="room-type-container">
+        <h4 class="mb-4"><i class="fa-solid fa-chart-pie me-3"></i>Tổng quan hệ thống</h4>
+        
+        <ul class="nav nav-tabs mb-4" id="overviewTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold" id="tab-room" data-bs-toggle="tab" data-bs-target="#content-room" type="button" role="tab">
+                    <i class="fa-solid fa-door-open me-2"></i>Tình trạng phòng
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" id="tab-inventory" data-bs-toggle="tab" data-bs-target="#content-inventory" type="button" role="tab">
+                    <i class="fa-solid fa-warehouse me-2"></i>Cảnh báo Kho hàng
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="overviewTabsContent">
+            
+            <div class="tab-pane fade show active" id="content-room" role="tabpanel">
+                
+                <div class="tl-container">
+                    <div class="tl-header">
+                        <div class="tl-date-ctrl">
+                            <button class="tl-date-btn" id="tlPrevDay" onclick="DashboardOverviewManager.changeTimelineDate(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="tl-date-display" id="tlDateDisplay">Hôm nay</div>
+                            <button class="tl-date-btn" id="tlNextDay" onclick="DashboardOverviewManager.changeTimelineDate(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button class="btn btn-sm btn-outline-primary ms-2 fw-bold" onclick="DashboardOverviewManager.changeTimelineDate('today')">Hôm nay</button>
+                            
+                            <select class="form-select form-select-sm shadow-none ms-3" id="tlRoomTypeFilter" onchange="DashboardOverviewManager.filterRoomType()" style="width: auto; border-color: #cbd5e1; font-weight: 600; color: #475569;">
+                                <option value="ALL">Tất cả loại phòng</option>
+                            </select>
+                        </div>
+                        <div class="tl-legend">
+                            <div class="tl-legend-item">
+                                <div class="tl-legend-box bg-reserved"></div>
+                                <span>Đặt trước (RESERVED)</span>
+                            </div>
+                            <div class="tl-legend-item">
+                                <div class="tl-legend-box bg-rented"></div>
+                                <span>Đang thuê (RENTED)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tl-body-wrapper">
+                        <div class="tl-grid" id="tlGridContainer">
+                            <!-- JS sẽ render lưới timeline vào đây -->
+                            <div class="text-center py-5 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i> Đang tải dữ liệu...</div>
+                        </div>
+                        <!-- Line hiển thị giờ hiện tại -->
+                        <div class="tl-current-time-line" id="tlCurrentTimeLine" style="display: none;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="tab-pane fade" id="content-inventory" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card shadow-sm border-dark h-100">
+                            <div class="card-header bg-white border-bottom-0 pt-3">
+                                <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-battery-quarter me-2"></i>Sản phẩm sắp hết</h6>
+                            </div>
+                            <div class="card-body pt-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="table-light">
+                                            <tr><th>Mã SKU</th><th>Tên sản phẩm</th><th class="text-center">Tồn kho</th></tr>
+                                        </thead>
+                                        <tbody id="lowStockTableBody">
+                                            <tr><td colspan="3" class="text-center text-muted py-3">Đang tải...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card shadow-sm border-dark h-100">
+                            <div class="card-header bg-white border-bottom-0 pt-3 d-flex justify-content-between align-items-center">
+                                <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Lô hàng cận Date</h6>
+                                <select class="form-select form-select-sm shadow-none" id="expireDaysFilter" style="width: auto;">
+                                    <option value="7">Dưới 7 ngày</option>
+                                    <option value="14" selected>Dưới 14 ngày</option>
+                                    <option value="30">Dưới 30 ngày</option>
+                                    <option value="60">Dưới 60 ngày</option>
+                                </select>
+                            </div>
+                            <div class="card-body pt-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="table-light">
+                                            <tr><th>Sản phẩm (Lô)</th><th class="text-center">SL</th><th>NSX</th><th class="text-end">Hạn SD</th></tr>
+                                        </thead>
+                                        <tbody id="expiringTableBody">
+                                            <tr><td colspan="4" class="text-center text-muted py-3">Đang tải...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <!-- Tooltip Element -->
+    <div id="tlTooltip"></div>
+</div>

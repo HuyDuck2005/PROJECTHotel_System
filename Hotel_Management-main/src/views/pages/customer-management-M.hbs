@@ -1,0 +1,107 @@
+<div id="customer-management-module" class="dashboard-module" style="display: none;">
+    <div class="room-type-container">
+        <h4 class="mb-4"><i class="fa-solid fa-users me-3"></i>Danh sách khách hàng</h4>
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="search-box" style="width: 40%;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchCustomer" placeholder="Tìm tên, SĐT, email...">
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btnAddCustomer">
+                <i class="fa-solid fa-plus"></i> Thêm khách hàng
+            </button>
+        </div>
+
+        <div class="table-responsive bg-white p-3 rounded shadow-sm">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Họ và Tên</th>
+                        <th>Số điện thoại</th>
+                        <th>Email</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="customerTableBody">
+                    <tr><td colspan="4" class="text-center">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="customerModalLabel">Thêm khách hàng</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="customerForm">
+                        <input type="hidden" id="custId">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tên đăng nhập *</label>
+                                <input type="text" class="form-control" id="custUsername" required>
+                            </div>
+                            <div class="col-md-6" id="custPasswordGroup">
+                                <label class="form-label fw-bold">Mật khẩu *</label>
+                                <input type="password" class="form-control" id="custPassword">
+                                <small class="text-muted">Khách hàng sẽ tự đổi mật khẩu sau lần đăng nhập đầu tiên.</small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và Tên *</label>
+                            <input type="text" class="form-control" id="custFullName" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Số điện thoại</label>
+                                <input type="text" class="form-control" id="custPhone">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="email" class="form-control" id="custEmail">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Ngày sinh</label>
+                                <input type="date" class="form-control" id="custDob">
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Địa chỉ</label>
+                                <input type="text" class="form-control" id="custAddress">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveCustomer">Lưu dữ liệu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteCustomerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="mb-0 fs-5 text-dark">Bạn có chắc chắn muốn xóa khách hàng này?</p>
+                    <input type="hidden" id="deleteCustId">
+                </div>
+                <div class="modal-footer justify-content-center border-0 pb-4">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" id="btnConfirmDeleteCust">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

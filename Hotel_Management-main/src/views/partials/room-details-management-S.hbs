@@ -1,0 +1,81 @@
+<div id="room-details-module" class="dashboard-module" style="display: none;">
+
+    <!-- BƯỚC 1: CHỌN LOẠI PHÒNG -->
+    <div id="rd-step1-types">
+        <h4 class="mb-4"><i class="fa-solid fa-bed me-3"></i>Danh sách loại phòng chi tiết</h4>
+        <div class="row g-4" id="rd-types-grid">
+            <div class="col-12 text-center text-muted">Đang tải danh sách loại phòng...</div>
+        </div>
+    </div>
+
+    <!-- BƯỚC 2: DANH SÁCH PHÒNG THEO TẦNG (ACCORDION) -->
+    <div id="rd-step2-rooms" style="display: none;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <button class="btn btn-outline-secondary btn-sm mb-3" onclick="RoomDetailStaffManager.goBack()">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                </button>
+                <h4 class="mb-0" id="rd-selected-type-name">Danh sách phòng: ...</h4>
+            </div>
+        </div>
+
+        <div class="table-responsive bg-white p-3 rounded shadow-sm">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Thông tin tầng / phòng</th>
+                    </tr>
+                </thead>
+                <tbody id="roomDetailTableBody-S">
+                    <tr>
+                        <td class="text-center">Đang tải dữ liệu...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal cập nhật trạng thái phòng (CHỈ CLEANING → AVAILABLE) -->
+    <div class="modal fade" id="roomDetailModal-S" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-pen-to-square me-2"></i>Cập nhật trạng thái phòng</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="rdId-S">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số phòng</label>
+                        <input type="text" class="form-control bg-light" id="rdRoomNumber-S" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Trạng thái hiện tại</label>
+                        <input type="text" class="form-control bg-light" id="rdCurrentStatus-S" readonly>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">Chuyển sang trạng thái</label>
+                        <div class="alert alert-success mb-0 d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-circle-check fa-lg"></i>
+                            <span>Phòng trống (Sẵn sàng đón khách)</span>
+                        </div>
+                        <small class="text-muted mt-2 d-block">
+                            <i class="fa-solid fa-circle-info me-1"></i>
+                            Xác nhận phòng đã được dọn dẹp sạch sẽ và sẵn sàng cho khách mới.
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success" id="btnSaveRoomDetail-S">
+                        <i class="fa-solid fa-check me-1"></i> Xác nhận hoàn thành dọn phòng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

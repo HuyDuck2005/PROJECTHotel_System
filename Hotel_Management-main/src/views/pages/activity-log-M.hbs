@@ -1,0 +1,67 @@
+<div id="activity-log-module" class="dashboard-module" style="display: none;">
+    <div class="room-type-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-3"></i>Nhật ký hoạt động</h4>
+            
+            <button class="btn btn-danger fw-bold shadow-sm" id="btnClearLogs">
+                <i class="fa-regular fa-trash-can me-2"></i>Dọn dẹp (Cũ hơn 3 tháng)
+            </button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="search-box d-flex gap-2" style="width: 60%;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchLog" placeholder="Tìm tên nhân viên, hành động, chức năng...">
+                </div>
+                
+                <input type="date" class="form-control" id="filterDate" style="max-width: 160px;" title="Chọn ngày để lọc">
+                
+                <button class="btn btn-outline-secondary" id="btnClearFilter" title="Xóa bộ lọc">
+                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                </button>
+            </div>
+            <div class="text-muted small">
+                <i class="fa-solid fa-circle-info me-1"></i> Hiển thị tối đa 1000 dòng mới nhất.
+            </div>
+        </div>
+
+        <div class="table-responsive bg-white rounded shadow-sm" style="max-height: 70vh; overflow-y: auto;">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.95rem;">
+                <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                    <tr>
+                        <th style="width: 15%;">Thời gian</th>
+                        <th style="width: 15%;">Tài khoản</th>
+                        <th style="width: 10%;" class="text-center">Hành động</th>
+                        <th style="width: 20%;">Chức năng / Đối tượng</th>
+                        <th style="width: 40%;">Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody id="logTableBody">
+                    <tr><td colspan="5" class="text-center py-4">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="clearLogModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>Cảnh báo dọn dẹp</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <p class="fs-5 text-dark text-center mb-3">Bạn có chắc chắn muốn xóa toàn bộ nhật ký <strong>cũ hơn 3 tháng</strong> không?</p>
+                    <div class="alert alert-warning small mb-0">
+                        <i class="fa-solid fa-circle-info me-1"></i> <strong>Lưu ý:</strong> Hành động này sẽ xóa vĩnh viễn dữ liệu cũ để giải phóng bộ nhớ máy chủ. Không thể khôi phục!
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center border-0 pb-4">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" id="btnConfirmClearLogs">Xóa dữ liệu cũ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

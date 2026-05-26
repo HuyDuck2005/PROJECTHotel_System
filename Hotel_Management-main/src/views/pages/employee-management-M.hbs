@@ -1,0 +1,107 @@
+<div id="employee-management-module" class="dashboard-module" style="display: none;">
+    <div class="room-type-container">
+        <h4 class="mb-4"><i class="fa-solid fa-user-gear me-3"></i>Danh sách nhân viên</h4>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="search-box" style="width: 40%;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchEmployee" placeholder="Tìm tên đăng nhập, họ tên, email...">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="btnAddEmployee">
+                <i class="fa-solid fa-plus"></i> Thêm nhân viên mới
+            </button>
+        </div>
+        <div class="table-responsive bg-white p-3 rounded shadow-sm">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tên đăng nhập</th>
+                        <th>Họ và Tên</th>
+                        <th>Phân quyền</th>
+                        <th>Email</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                    <tr><td colspan="5" class="text-center">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="employeeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="employeeModalLabel">Thêm nhân viên</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="employeeForm">
+                        <input type="hidden" id="empId">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên đăng nhập *</label>
+                            <input type="text" class="form-control" id="empUsername" required>
+                        </div>
+                        <div class="mb-3" id="empPasswordGroup">
+                            <label class="form-label fw-bold">Mật khẩu *</label>
+                            <input type="password" class="form-control" id="empPassword">
+                            <small class="text-muted">Chỉ nhập khi thêm mới.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và Tên *</label>
+                            <input type="text" class="form-control" id="empFullName" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Phân quyền</label>
+                                <select class="form-select" id="empRole">
+                                    <option value="STAFF">Nhân viên (STAFF)</option>
+                                    <option value="MANAGER">Quản lý (MANAGER)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="email" class="form-control" id="empEmail">
+                            </div>
+                        </div>
+                        <div class="mb-3" id="empRoomTypesGroup">
+                            <label class="form-label fw-bold text-primary"><i class="fa-solid fa-bed me-1"></i> Loại phòng được quản lý</label>
+                            <div class="border rounded p-3 bg-light">
+                                <div class="row g-2" id="empRoomTypeCheckboxes">
+                                    <div class="col-12 text-muted small fst-italic">Đang tải danh sách loại phòng...</div>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-1 d-block">Lưu ý: Nhân viên chỉ có thể thấy và quản lý các loại phòng được check chọn ở trên.</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveEmployee">Lưu dữ liệu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteEmployeeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="mb-0 fs-5 text-dark">Bạn có chắc chắn muốn xóa nhân viên này?</p>
+                    <input type="hidden" id="deleteEmpId">
+                </div>
+                <div class="modal-footer justify-content-center border-0 pb-4">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" id="btnConfirmDeleteEmp">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

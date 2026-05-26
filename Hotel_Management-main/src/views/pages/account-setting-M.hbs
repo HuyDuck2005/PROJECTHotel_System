@@ -1,0 +1,307 @@
+<div id="account-setting-module" class="dashboard-module" style="display: none;">
+    <h4 class="mb-4"><i class="fa-solid fa-user-gear me-3"></i>Cài đặt tài khoản & Hệ thống</h4>
+
+    <div class="row g-4">
+        {{!-- ===== CỘT TRÁI: AVATAR + MENU TAB ===== --}}
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm border-0 text-center pt-4 pb-3 h-100">
+                {{!-- Avatar --}}
+                <div class="position-relative mx-auto mb-3" style="width: 140px; height: 140px;">
+                    <img id="accAvatarPreview" src=""
+                        class="rounded-circle object-fit-cover w-100 h-100 border shadow-sm" alt="Avatar">
+                    <label for="accAvatarUpload"
+                        class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 acc-edit-mode d-none"
+                        style="cursor: pointer; width: 35px; height: 35px; line-height: 18px;" title="Đổi ảnh đại diện">
+                        <i class="fa-solid fa-camera"></i>
+                    </label>
+                    <input type="file" id="accAvatarUpload" class="d-none" accept="image/*">
+                </div>
+                <h5 class="fw-bold text-uppercase mb-1" id="accDisplayName">---</h5>
+                <p class="text-muted small mb-1" id="accDisplayEmail">---</p>
+                <div class="badge bg-primary fs-6 px-3 py-2 mx-auto" id="accDisplayRole">---</div>
+
+                <hr class="mt-4 mx-3">
+                <div class="nav flex-column nav-pills text-start mx-3" id="v-pills-tab" role="tablist"
+                    aria-orientation="vertical">
+                    <button class="nav-link active fw-bold py-2 mb-2" data-bs-toggle="pill"
+                        data-bs-target="#tab-personal">
+                        <i class="fa-solid fa-user me-2"></i>Hồ sơ cá nhân
+                    </button>
+                    <button class="nav-link fw-bold py-2" data-bs-toggle="pill" data-bs-target="#tab-system">
+                        <i class="fa-solid fa-hotel me-2"></i>Thông tin hệ thống
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{!-- ===== CỘT PHẢI: NỘI DUNG TAB ===== --}}
+        <div class="col-md-8 col-lg-9">
+            <div class="tab-content" id="v-pills-tabContent">
+
+                {{!-- ========== TAB 1: HỒ SƠ CÁ NHÂN ========== --}}
+                <div class="tab-pane fade show active" id="tab-personal">
+                    <div class="card shadow-sm border-0">
+                        <div
+                            class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0"><i class="fa-solid fa-id-card me-2"></i>Chi tiết hồ sơ
+                            </h5>
+                            <div>
+                                <button class="btn btn-warning btn-sm fw-bold acc-view-mode"
+                                    onclick="AccountSettingManager.toggleEdit('personal', true)">
+                                    <i class="fa-solid fa-pen me-1"></i>Chỉnh sửa
+                                </button>
+                                <button class="btn btn-secondary btn-sm d-none acc-edit-mode me-2"
+                                    onclick="AccountSettingManager.toggleEdit('personal', false)">Hủy</button>
+                                <button class="btn btn-primary btn-sm d-none acc-edit-mode" id="btnSavePersonal">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i>Lưu hồ sơ
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-4" id="content-personal">
+
+                            {{!-- Hàng 1: Họ và tên + Tên đăng nhập --}}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Họ và tên</label>
+                                    <div class="fw-bold view-data" id="v-full-name">---</div>
+                                    <input type="text" class="form-control edit-data d-none" id="i-full-name"
+                                        placeholder="Nhập họ và tên">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Tên đăng nhập</label>
+                                    <div class="fw-bold text-primary view-data" id="v-username">---</div>
+                                    <input type="text" class="form-control fw-bold edit-data d-none" id="i-username"
+                                        placeholder="Nhập tên đăng nhập">
+                                </div>
+                            </div>
+
+                            {{!-- Hàng 1b: Mật khẩu --}}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Mật khẩu</label>
+                                    {{!-- View mode: hiện ******* + icon mắt để toggle --}}
+                                    <div class="view-data d-flex align-items-center gap-2" id="v-password-wrap">
+                                        <span id="v-password" class="fw-bold letter-spacing-2">••••••••</span>
+                                        <button type="button" class="btn btn-sm btn-link p-0 text-muted"
+                                            id="btnToggleViewPass" title="Hiện/Ẩn mật khẩu">
+                                            <i class="fa-solid fa-eye" id="iconViewPass"></i>
+                                        </button>
+                                    </div>
+                                    {{!-- Edit mode: input đổi mật khẩu mới --}}
+                                    <div class="edit-data d-none" id="v-password-edit-wrap">
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="i-password"
+                                                placeholder="Để trống = giữ nguyên mật khẩu cũ">
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                id="btnToggleEditPass" title="Hiện/Ẩn">
+                                                <i class="fa-solid fa-eye" id="iconEditPass"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text text-muted">Để trống nếu không muốn đổi mật khẩu.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{!-- Hàng 2: Email + Số điện thoại --}}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Email</label>
+                                    <div class="view-data" id="v-email">---</div>
+                                    <input type="email" class="form-control edit-data d-none" id="i-email"
+                                        placeholder="Nhập email">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Số điện thoại</label>
+                                    <div class="view-data" id="v-phone">---</div>
+                                    <input type="text" class="form-control edit-data d-none" id="i-phone"
+                                        placeholder="Nhập số điện thoại" inputmode="numeric" pattern="[0-9]*"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                </div>
+                            </div>
+
+                            {{!-- Hàng 3: Ngày sinh + Giới tính --}}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Ngày sinh</label>
+                                    <div class="view-data" id="v-dob">---</div>
+                                    <input type="date" class="form-control edit-data d-none" id="i-dob">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Giới tính</label>
+                                    <div class="view-data" id="v-gender">---</div>
+                                    <select class="form-select edit-data d-none" id="i-gender">
+                                        <option value="">-- Chọn --</option>
+                                        <option value="NAM">Nam</option>
+                                        <option value="NU">Nữ</option>
+                                        <option value="KHAC">Khác</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+                            <p class="small text-muted fw-bold mb-3"><i class="fa-solid fa-id-card me-1"></i> Thông tin
+                                CCCD / CMND</p>
+
+                            {{!-- Hàng 4: Số CCCD + Ngày cấp --}}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Số CCCD / CMND</label>
+                                    <div class="fw-bold text-danger view-data" id="v-cccd">---</div>
+                                    <input type="text" class="form-control edit-data d-none" id="i-cccd"
+                                        placeholder="Nhập số CCCD" inputmode="numeric" pattern="[0-9]*"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Ngày cấp</label>
+                                    <div class="view-data" id="v-cccd-date">---</div>
+                                    <input type="date" class="form-control edit-data d-none" id="i-cccd-date">
+                                </div>
+                            </div>
+
+                            {{!-- Hàng 5: Nơi cấp + Địa chỉ thường trú --}}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Nơi cấp</label>
+                                    <div class="view-data" id="v-cccd-place">---</div>
+                                    <input type="text" class="form-control edit-data d-none" id="i-cccd-place"
+                                        placeholder="Nơi cấp CCCD">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small text-muted mb-1">Địa chỉ thường trú</label>
+                                    <div class="view-data" id="v-address">---</div>
+                                    <input type="text" class="form-control edit-data d-none" id="i-address"
+                                        placeholder="Địa chỉ thường trú">
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+
+                {{!-- ========== TAB 2: THÔNG TIN HỆ THỐNG ========== --}}
+                <div class="tab-pane fade" id="tab-system">
+                    <div class="card shadow-sm border-0">
+                        <div
+                            class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0"><i class="fa-solid fa-hotel me-2"></i>Thông tin cơ sở
+                                & Pháp lý</h5>
+                            <div>
+                                <button class="btn btn-warning btn-sm fw-bold sys-view-mode"
+                                    onclick="AccountSettingManager.toggleEdit('system', true)">
+                                    <i class="fa-solid fa-pen me-1"></i>Chỉnh sửa
+                                </button>
+                                <button class="btn btn-secondary btn-sm d-none sys-edit-mode me-2"
+                                    onclick="AccountSettingManager.toggleEdit('system', false)">Hủy</button>
+                                <button class="btn btn-success btn-sm d-none sys-edit-mode" id="btnSaveSystem">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i>Lưu hệ thống
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-4" id="content-system">
+
+                            {{!-- Logo + Tên cơ sở --}}
+                            <div class="row mb-4 align-items-center">
+                                <div class="col-md-3 text-center">
+                                    <label class="small text-muted mb-2 d-block">Logo</label>
+                                    <div class="border rounded bg-light p-2 mx-auto mb-2"
+                                        style="width: 120px; height: 120px;">
+                                        <img id="ssLogoPreview" src="" class="w-100 h-100 object-fit-contain"
+                                            alt="Logo">
+                                    </div>
+                                    <input type="file" id="ssLogoUpload"
+                                        class="form-control form-control-sm sys-edit-mode d-none" accept="image/*">
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="small text-muted mb-1">Tên cơ sở kinh doanh</label>
+                                            <div class="fw-bold fs-5 sys-view-mode" id="v-sys-name">---</div>
+                                            <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-name"
+                                                placeholder="Tên cơ sở">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="small text-muted mb-1">Loại hình kinh doanh</label>
+                                            <div class="sys-view-mode" id="v-sys-type">---</div>
+                                            <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-type"
+                                                placeholder="VD: Khách sạn, Nhà nghỉ...">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="small text-muted mb-1">Mã số thuế</label>
+                                            <div class="fw-bold text-danger sys-view-mode" id="v-sys-tax">---</div>
+                                            <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-tax"
+                                                placeholder="Mã số thuế" inputmode="numeric" pattern="[0-9]*"
+                                                oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="small text-muted mb-1">Người đại diện pháp lý</label>
+                                            <div class="sys-view-mode" id="v-sys-legal">---</div>
+                                            <input type="text" class="form-control sys-edit-mode d-none"
+                                                id="i-sys-legal" placeholder="Tên người đại diện">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+                            <p class="small text-muted fw-bold mb-3"><i class="fa-solid fa-location-dot me-1"></i> Liên
+                                hệ & Địa chỉ</p>
+
+                            {{!-- Địa chỉ + Hotline + Email --}}
+                            <div class="row mb-3">
+                                <div class="col-md-12 mb-3">
+                                    <label class="small text-muted mb-1">Địa chỉ cơ sở</label>
+                                    <div class="sys-view-mode" id="v-sys-address">---</div>
+                                    <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-address"
+                                        placeholder="Địa chỉ cơ sở kinh doanh">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="small text-muted mb-1">Hotline</label>
+                                    <div class="sys-view-mode" id="v-sys-hotline">---</div>
+                                    <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-hotline"
+                                        placeholder="Số hotline" inputmode="numeric" pattern="[0-9]*"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="small text-muted mb-1">Email liên hệ</label>
+                                    <div class="sys-view-mode" id="v-sys-email">---</div>
+                                    <input type="email" class="form-control sys-edit-mode d-none" id="i-sys-email"
+                                        placeholder="Email liên hệ">
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+                            <p class="small text-muted fw-bold mb-3"><i class="fa-solid fa-building-columns me-1"></i>
+                                Thông tin Ngân hàng</p>
+
+                            {{!-- Ngân hàng --}}
+                            <div class="row mb-3">
+                                <div class="col-md-4 mb-3">
+                                    <label class="small text-muted mb-1">Tên ngân hàng</label>
+                                    <div class="sys-view-mode" id="v-sys-bank-name">---</div>
+                                    <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-bank-name"
+                                        placeholder="VD: Vietcombank">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="small text-muted mb-1">Số tài khoản</label>
+                                    <div class="fw-bold sys-view-mode" id="v-sys-bank-acc">---</div>
+                                    <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-bank-acc"
+                                        placeholder="Số tài khoản" inputmode="numeric" pattern="[0-9]*"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="small text-muted mb-1">Chủ tài khoản</label>
+                                    <div class="sys-view-mode" id="v-sys-bank-owner">---</div>
+                                    <input type="text" class="form-control sys-edit-mode d-none" id="i-sys-bank-owner"
+                                        placeholder="Tên chủ tài khoản">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

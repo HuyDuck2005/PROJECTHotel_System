@@ -1,0 +1,124 @@
+<div id="discount-management-module" class="dashboard-module" style="display: none;">
+    <div class="room-type-container">
+        <h4 class="mb-4"><i class="fa-solid fa-ticket me-3"></i>Quản lý Mã giảm giá (Voucher)</h4>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="search-box" style="width: 40%;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchDiscount" placeholder="Tìm mã voucher, mô tả...">
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btnAddDiscount" style="background-color: #4CAF50 !important; border-color: #4CAF50 !important; color: white !important;">
+                <i class="fa-solid fa-plus"></i> Thêm Voucher mới
+            </button>
+        </div>
+
+        <div class="table-responsive bg-white p-3 rounded shadow-sm">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã Code</th>
+                        <th>Mô tả</th>
+                        <th class="text-end">Giá trị giảm</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="discountTableBody">
+                    <tr><td colspan="5" class="text-center">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="discountModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="discountModalLabel">Thông tin Mã giảm giá</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <form id="discountForm">
+                        <input type="hidden" id="dcId">
+                        
+                        <div class="card shadow-sm border-0 mb-3">
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Mã Code *</label>
+                                        <input type="text" class="form-control text-uppercase fw-bold" id="dcCode" placeholder="VD: TET2026" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Số tiền giảm (VNĐ) *</label>
+                                        <input type="text" class="form-control price-input text-danger fw-bold" id="dcAmount" placeholder="VD: 50.000" autocomplete="off" required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label fw-bold">Mô tả chương trình</label>
+                                    <textarea class="form-control" id="dcDescription" rows="2" placeholder="VD: Giảm giá mừng năm mới..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm border-0 mb-3">
+                            <div class="card-body">
+                                <h6 class="fw-bold text-primary mb-3">Điều kiện & Giới hạn</h6>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Đơn tối thiểu (VNĐ)</label>
+                                        <input type="text" class="form-control price-input" id="dcMinOrder" placeholder="VD: 200.000" value="0">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Giới hạn số lượng mã</label>
+                                        <input type="number" class="form-control" id="dcUsageLimit" placeholder="Để trống nếu không giới hạn">
+                                        <small class="text-muted" id="dcUsedCountText">Đã dùng: 0 lần</small>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Ngày bắt đầu *</label>
+                                        <input type="datetime-local" class="form-control" id="dcStartDate" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Ngày kết thúc *</label>
+                                        <input type="datetime-local" class="form-control" id="dcEndDate" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch mt-3 ms-1">
+                            <input class="form-check-input" type="checkbox" id="dcIsActive" checked>
+                            <label class="form-check-label fw-bold text-success" for="dcIsActive">Trạng thái Kích hoạt</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveDiscount">Lưu Voucher</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteDiscountModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="mb-0 fs-5 text-dark">Bạn có chắc chắn muốn xóa mã giảm giá này?</p>
+                    <input type="hidden" id="deleteDcId">
+                </div>
+                <div class="modal-footer justify-content-center border-0 pb-4">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" id="btnConfirmDeleteDc">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

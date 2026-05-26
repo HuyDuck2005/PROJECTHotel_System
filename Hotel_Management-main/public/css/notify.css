@@ -1,0 +1,112 @@
+/* =========================================
+   NOTIFY MODAL — Dùng chung cho toàn hệ thống
+   Tự động đóng sau 3 giây, click ngoài để đóng sớm
+========================================= */
+.notify-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.35);
+    z-index: 3000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+}
+
+.notify-backdrop.active {
+    display: flex;
+    animation: notifyFadeIn 0.18s ease;
+}
+
+@keyframes notifyFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.notify-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 400px;
+    max-width: calc(100vw - 40px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+    animation: notifySlideUp 0.22s ease;
+}
+
+@keyframes notifySlideUp {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.notify-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.notify-header.success {
+    background-color: #0d6efd;
+}
+
+.notify-header.error {
+    background-color: #dc3545;
+}
+
+.notify-header.warning {
+    background-color: #ffc107;
+    color: #1a1a2e;
+}
+
+.notify-header i {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notify-body {
+    padding: 18px 20px 22px;
+    font-size: 14px;
+    color: #374151;
+    line-height: 1.6;
+}
+
+/* Thanh đếm ngược thu dần từ phải */
+.notify-close-bar {
+    height: 4px;
+    background-color: #0d6efd;
+    transform-origin: left;
+    animation: notifyShrink 3s linear forwards;
+}
+
+.notify-close-bar.error {
+    background-color: #dc3545;
+}
+
+.notify-close-bar.warning {
+    background-color: #ffc107;
+}
+
+@keyframes notifyShrink {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
